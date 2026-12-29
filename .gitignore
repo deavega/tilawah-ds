@@ -1,0 +1,5 @@
+/build/
+*.nds
+__pycache__/
+unduhan_murotal/
+.DS_Store

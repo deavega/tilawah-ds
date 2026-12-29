@@ -1,0 +1,38 @@
+TILAWAH 1.3 - Al-Qur'an dan terjemahan Kemenag untuk Nintendo DS
+
+COCOK UNTUK
+  DS, DS Lite, DSi, DSi XL lewat flashcart yang mendukung homebrew (DLDI).
+
+PASANG
+  Salin folder "Tilawah" ke akar kartu SD flashcart:
+    /Tilawah/Tilawah.nds
+  Jangan ubah nama folder dan berkasnya. Buka Tilawah.nds dari menu flashcart.
+  save.dat dibuat otomatis (posisi baca dan penanda); jangan dihapus saat memperbarui.
+
+MUROTAL (opsional, Syekh Mahmud Khalil Al-Husary)
+  Ekstrak murotal-juz30.zip atau murotal-30juz.zip, salin folder "murotal" ke:
+    /Tilawah/murotal/001.mur ...
+  Berkasnya sama dengan versi PSP dan Vita.
+
+SAAT MEMBACA
+  L / R            halaman mushaf sebelumnya / berikutnya (layar atas)
+  Atas / Bawah     gulir terjemahan, lalu pindah ayat
+  Kiri / Kanan     surah sebelumnya / berikutnya
+  A                menu        B   kembali / hentikan murotal
+  X                tajwid      Y   simpan / hapus penanda
+  SELECT           putar / jeda murotal
+  START            pengaturan
+  Layar bawah      semua tombol bisa disentuh; geser untuk menggulir
+
+CARI
+  "yasin", "2:255", "baqarah 255", "juz 30", "sabar", "orang tua"
+  Tekan ikon kaca pembesar atau START untuk mencari di seluruh terjemahan.
+
+SUMBER
+  Teks, terjemahan, catatan kaki: Kemenag RI, Edisi Penyempurnaan 2019
+  Dataset: github.com/haidarhafiz21/alquran-terjemahan
+  Huruf Arab: LPMQ Isep Misbah (c) LPMQ. Huruf Latin: Inter (OFL)
+  Murotal: everyayah.com. Dekoder MP3: Helix (RPSL, lihat LISENSI-Helix.txt)
+  Tajwid dibandingkan dengan cpfair/quran-tajweed (CC BY 4.0)
+  Dibuat dengan BlocksDS dan libnds.
+  Bukan produk resmi Kemenag dan belum ditashih LPMQ.
