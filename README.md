@@ -22,9 +22,11 @@ Versi PSP dan PS Vita ada di [deavega/tilawah](https://github.com/deavega/tilawa
 
 ## Unduh
 
+Ambil dari halaman [Releases](https://github.com/deavega/tilawah-ds/releases/latest), tidak perlu git.
+
 | Berkas | Isi | Ukuran |
 |---|---|---|
-| [Tilawah-DS.zip](https://github.com/deavega/tilawah-ds/raw/main/rilis/Tilawah-DS.zip) | aplikasi | 4 MB |
+| [Tilawah-DS.zip](https://github.com/deavega/tilawah-ds/releases/latest/download/Tilawah-DS.zip) | aplikasi | 4 MB |
 | [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 (opsional) | 42 MB |
 | [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-30juz.zip) | suara lengkap 114 surah (opsional) | 1,2 GB |
 
