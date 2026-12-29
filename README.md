@@ -4,6 +4,8 @@
 
 Pembaca Al-Qur'an luring untuk **Nintendo DS, DS Lite, DSi, dan DSi XL** lewat flashcart. Mushaf di layar atas, terjemahan Kemenag di layar sentuh.
 
+<p align="center"><img src="docs/mock.png" width="460" alt="Tilawah di Nintendo DSi XL"></p>
+
 ![Tampilan](docs/tampilan.png)
 
 Ada masalah? Laporkan lewat [issue](https://github.com/deavega/tilawah-ds/issues) dengan menyebut konsol dan merek flashcart.
