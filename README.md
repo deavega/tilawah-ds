@@ -6,7 +6,7 @@ Pembaca Al-Qur'an luring untuk **Nintendo DS, DS Lite, DSi, dan DSi XL** lewat f
 
 ![Tampilan](docs/tampilan.png)
 
-> **Uji coba.** Sudah diuji di emulator melonDS dalam mode DS (RAM 4 MB), belum di konsol asli. Bila ada masalah, laporkan lewat [issue](https://github.com/deavega/tilawah-ds/issues) dengan menyebut konsol dan merek flashcart.
+Ada masalah? Laporkan lewat [issue](https://github.com/deavega/tilawah-ds/issues) dengan menyebut konsol dan merek flashcart.
 
 Versi PSP dan PS Vita ada di [deavega/tilawah](https://github.com/deavega/tilawah).
 
