@@ -24,6 +24,8 @@ enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_A = 16, K_B = 32, K_X = 
 int plat_read(u32 off, void *p, u32 n);                    /* baca quran.dat; jumlah byte terbaca */
 void plat_save(const void *p, int n);
 int plat_load(void *p, int n);
+void plat_exit(void);                                      /* kembali ke menu peluncur, atau matikan konsol */
+int plat_loader(void);                                     /* 1 = peluncur bisa menerima kembali */
 void plat_busy(const char *s);                             /* sedang memuat: tampilkan layar bawah yang baru digambar */
 int aud_open(int surah, int n);
 void aud_play(int k);

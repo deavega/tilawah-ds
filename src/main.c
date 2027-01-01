@@ -2,13 +2,17 @@
 #include "gfx.h"
 #include <fat.h>
 #include <filesystem.h>
+#include <dirent.h>
 #include <fcntl.h>
 #include <malloc.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "helix/mp3dec.h"
+#include "pulang.h"
 static u16 fa[SW * SH] ALIGN(32), fbb[SW * SH] ALIGN(32); static u16 *vt, *vb; static char root[8] = "fat:"; static int df = -1;
 static void aud_pump(int max);
 
@@ -42,7 +46,7 @@ static void hw_start(void) {                           /* putar cincin sehingga 
     ch = soundPlaySample(ring, SoundFormat_16Bit, sizeof ring, hz, 127, 64, true, 0); TIMER0_CR = TIMER_ENABLE | ClockDivider_1;
 }
 int aud_open(int s, int n) {
-    if (af >= 0 && asur == s) return 1; if (af >= 0) close(af); af = -1; char b[24]; snprintf(b, sizeof b, "murotal/%03d.mur", s + 1); int f = open(path(b), O_RDONLY); if (f < 0) return 0;
+    if (af >= 0 && asur == s) return 1; if (af >= 0) close(af); af = -1; char b[24]; snprintf(b, sizeof b, "murotal/%03d.mur", s + 1); int f = open(s < 0 ? "nitro:/contoh.mur" : path(b), O_RDONLY);      /* -1: suara contoh tajwid, ikut di dalam aplikasi */ if (f < 0) return 0;
     u32 h[2]; int z = (n + 2) * 4; if (read(f, h, 8) != 8 || memcmp(h, "MUR1", 4) || h[1] != (u32)n || read(f, aoff, z) != z || lseek(f, 0, SEEK_END) != (off_t)aoff[n + 1]) { close(f); return 0; } af = f; asur = s; return 1;
 }
 void aud_play(int k) {
@@ -68,7 +72,20 @@ int aud_busy(void) { return playing && (more || (s32)(endp - rpos()) > 0); }
 int aud_pm(void) { u32 used = ap_ - a0 - (infill - inpos); s32 pl = rpos() - startp; if (!used || pl <= 0 || !dsmp) return 0; u32 tot = (u32)((u64)dsmp * (a1 - a0) / used); return tot ? (int)((u64)pl * 1000 / tot) : 0; }
 
 /* ================= utama ================= */
-static void fatal(const char *a, const char *b) { consoleDemoInit(); printf("\n Tilawah\n\n %s\n\n %s\n", a, b); while (1) swiWaitForVBlank(); }
+int plat_loader(void) { static int r = -1; if (r < 0) r = __system_bootstub->bootsig == BOOTSIG || pulang_cari(root); return r; }      /* peluncur menitipkan jalan pulang di ujung RAM */
+void plat_exit(void) { aud_stop(); soundDisable(); swiWaitForVBlank(); if (__system_bootstub->bootsig != BOOTSIG) { const char *p = pulang_cari(root); if (p) pulang(p); } exit(0); }      /* tanpa jalan pulang, libnds mematikan konsol */
+static void fatal(const char *a, const char *b) { consoleDemoInit(); printf("\n Tilawah\n\n %s\n\n %s\n\n START: keluar\n", a, b); while (1) { swiWaitForVBlank(); scanKeys(); if (keysDown() & KEY_START) exit(0); } }
+static int data(const char *p);
+/* Peluncur tanpa argv tidak memberi tahu letak aplikasi: cari Tilawah.nds di folder mana pun, paling dalam tiga tingkat. */
+static int cari(const char *d, int lv) {
+    DIR *q = opendir(d); if (!q) return 0; struct dirent *e; int ok = 0;
+    while (!ok && (e = readdir(q))) {
+        const char *n = e->d_name; if (n[0] == '.' || strlen(d) + strlen(n) > 230) continue; char b[256]; snprintf(b, sizeof b, "%s%s%s", d, d[strlen(d) - 1] == '/' ? "" : "/", n);
+        if (e->d_type == DT_DIR) { if (lv < 3 && strcasecmp(n, "murotal")) ok = cari(b, lv + 1); }
+        else if (!strncasecmp(n, "tilawah", 7) && strlen(n) > 4 && !strcasecmp(n + strlen(n) - 4, ".nds")) ok = nitroFSInit(b) && data("nitro:/quran.dat");
+    }
+    closedir(q); return ok;
+}
 static int data(const char *p) { df = open(p, O_RDONLY); return df >= 0; }
 #ifdef BENCH
 extern void bench(void); volatile u32 bm[16]; extern char end[];
@@ -76,13 +93,13 @@ u32 free_kb(void) { u32 n = 0; void *q[64]; int c = 0; for (u32 z = 1 << 21; z >
 u32 dec_ms(void) { if (!aud_open(1, 286)) return 0; aud_play(283); cpuStartTiming(2); for (int i = 0; i < 40; i++) { rp_ = wr; int c = ch; ch = -1; aud_pump(1); ch = c; } u32 t = (u64)cpuEndTiming() * 1000 / 33513982; aud_stop(); return t; }      /* 40 bingkai = 1045 ms suara */
 #endif
 int main(int argc, char **argv) {
-    (void)argc; (void)argv; if (isDSiMode()) setCpuClock(true); lcdMainOnTop(); soundEnable();
+    if (isDSiMode()) setCpuClock(true); lcdMainOnTop(); soundEnable();
     videoSetMode(MODE_5_2D); videoSetModeSub(MODE_5_2D); vramSetBankA(VRAM_A_MAIN_BG); vramSetBankC(VRAM_C_SUB_BG); vt = bgGetGfxPtr(bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0)); vb = bgGetGfxPtr(bgInitSub(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0));
     fb[0] = fa; fb[1] = fbb; for (int s = 0; s < 2; s++) { px_target(s); px_grad(0, 0, SW, SH, s ? HEX(0x0A443C) : HEX(0x12705C), HEX(0x0A443C)); } blit(3);
     if (!fatInitDefault()) fatal("Kartu tidak terbaca.", "Pastikan flashcart mendukung DLDI.");
     char *cw = getcwd(0, 0); if (cw) { char *c = strchr(cw, ':'); if (c && c - cw < 6) { c[1] = 0; strcpy(root, cw); } free(cw); } { char b[24]; snprintf(b, sizeof b, "%s/Tilawah", root); mkdir(b, 0777); }
-    if (!data(path("quran.dat"))) { char b[40]; int ok = 0; static const char *q[2] = {"Tilawah/Tilawah.nds", "Tilawah.nds"}; for (int i = 0; i < 2 && !ok; i++) { snprintf(b, sizeof b, "%s/%s", root, q[i]); ok = nitroFSInit(b) && data("nitro:/quran.dat"); } if (!ok) ok = nitroFSInit(NULL) && data("nitro:/quran.dat");      /* argv dari peluncur; sebagian flashcart lama tidak mengirimnya */
-        if (!ok) fatal("Data tidak ditemukan.", "Taruh berkas ini di kartu:\n   /Tilawah/Tilawah.nds"); }
+    if (!data(path("quran.dat"))) { char b[40]; int ok = argc > 0 && argv && argv[0] && strstr(argv[0], ".nds") && nitroFSInit(argv[0]) && data("nitro:/quran.dat"); static const char *q[2] = {"Tilawah/Tilawah.nds", "Tilawah.nds"}; for (int i = 0; i < 2 && !ok; i++) { snprintf(b, sizeof b, "%s/%s", root, q[i]); ok = nitroFSInit(b) && data("nitro:/quran.dat"); } if (!ok) { char d[10]; snprintf(d, sizeof d, "%s/", root); ok = cari(d, 1); } if (!ok) ok = nitroFSInit(NULL) && data("nitro:/quran.dat");      /* argv dari peluncur; sebagian flashcart lama tidak mengirimnya */
+        if (!ok) fatal("Data tidak ditemukan.", "Beri nama: Tilawah.nds"); }
     const char *e = app_init(); if (e) fatal("Gagal memuat.", e);
     int m = app_update(0); app_draw(m | 3); m = 3;
 #ifdef BENCH

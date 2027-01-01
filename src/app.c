@@ -2,6 +2,8 @@
  * RAM 4 MB: tabel dan satu ukuran huruf Arab dimuat, teks panjang dibaca dari kartu saat diperlukan. */
 #include "gfx.h"
 #include "gen.h"
+#include "contoh.h"
+static int ex_ada(void);
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,7 +142,7 @@ static int arange_w(int a, int b) { int w = 0; for (int i = a; i <= b; i++) w +=
 static void arange(int a, int b, int xr, int base, u32 force) { for (int i = a; i <= b; i++) { arun(TK[i], xr, base, force); xr -= aw(TK[i]) + ASP[Z]; } }
 
 /* ================= status ================= */
-enum { HOME, SURAH, JUZ, SEARCH, RESULT, MARKS, GUIDE, GDET, TAJ, SET, READER, MENU, JUMP, ABOUT, NSCR };
+enum { HOME, SURAH, JUZ, SEARCH, RESULT, MARKS, GUIDE, GDET, TAJ, SET, READER, MENU, JUMP, ABOUT, QUIT, NSCR };
 static int stack[16], sp_, dirty, frame; enum { TOP = 1, BOT = 2, ALL = 3 };
 #define SCR (stack[sp_])
 static u32 held, down, rep; static int rept, t_free; static char toast[48]; static int toast_t;
@@ -382,7 +384,7 @@ static void hit_top(const Hit *h) {
 static void draw_top(void) {
     char b[64]; int s = SCR; if (s == READER || s == MENU || s == JUMP) { draw_mushaf(); return; } px_rect(0, 0, SW, SH, P->bg);
     switch (s) {
-    case HOME: { int i = sv.started ? sv.last : 0; const Aya *a = &AY[i]; const Sura *u = &SU[a->sura - 1]; hero(); txt(F24B, 16, 34, "Tilawah", P->hink); txt(F11, 17, 50, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); arun(u->run, SW - 18, 98, P->hink);
+    case QUIT: case HOME: { int i = sv.started ? sv.last : 0; const Aya *a = &AY[i]; const Sura *u = &SU[a->sura - 1]; hero(); txt(F24B, 16, 34, "Tilawah", P->hink); txt(F11, 17, 50, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); arun(u->run, SW - 18, 98, P->hink);
         txt(F11, 17, 132, sv.started ? "Terakhir dibaca" : "Mulai membaca", P->hmute); txt(F16B, 17, 150, S_(u->name), P->hink); snprintf(b, sizeof b, "Ayat %d dari %d " CH_DOT " Juz %d", a->no, u->n, a->juz); txt(F11, 17, 165, b, P->hmute); rrect(17, 174, SW - 34, 4, 2, ALPHA(P->hink, 50)); rrect(17, 174, maxv(4, (SW - 34) * a->no / u->n), 4, 2, HEX(0xE9C46A)); break; }
     case SURAH: hit_top(&(Hit){0, L[SURAH].sel}); break;
     case JUZ: hit_top(&(Hit){2, L[JUZ].sel}); HINTS({"A", "Buka"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break;
@@ -396,16 +398,16 @@ static void draw_top(void) {
     case GUIDE: case GDET: { const Guide *g = &GU[s == GUIDE ? L[GUIDE].sel : gd_id]; u32 c = g->rule == R_SYAMSIYAH ? P->mute : g->rule && TJ[g->rule][0] ? rcol(g->rule) : P->acc; txtw(F16B, 10, 20, SW - 20, S_(g->title), P->ink); rrect(8, 26, minv(SW - 16, tw(F11B, S_(g->brief)) + 14), 18, 7, ALPHA(c, DARK ? 50 : 32)); txt(F11B, 15, 39, S_(g->brief), c); int y = 48;
         if (g->run != 0xffff) { int n = g->run & 15, q = g->run >> 4, sp = 9, x = 0, t = 0; for (int i = 0; i < n; i++) t += aw(GT[q + i]) + sp; int two = t > SW - 24; if (s == GUIDE || !two) { for (int i = 0; i < n; i++) { int w = aw(GT[q + i]); if (x && x + w > SW - 24) { x = 0; y += ALH[Z] * 3 / 4; } arun(GT[q + i], SW - 12 - x, y + ABASE[Z], c); x += w + sp; } y += Z == 2 ? 50 : ALH[Z] + 3; } }
         if (g->nex) { const GEx *e = &GE[g->ex + gd_ex % g->nex]; const Aya *a = &AY[e->aya]; int h = SH - 19 - y; if (h > ALH[Z] + 14) { rrect(6, y, SW - 12, h, 10, P->card); snprintf(b, sizeof b, "Contoh %d/%d", gd_ex % g->nex + 1, g->nex); txt(F10, 14, y + 13, b, P->mute); ref(b, sizeof b, e->aya); txtr(F11B, SW - 14, y + 13, b, P->acc); int w = arange_w(a->tok + e->w0, a->tok + e->w1); if (w < SW - 20) arange(a->tok + e->w0, a->tok + e->w1, SW / 2 + w / 2, y + 14 + (h - 14 - ALH[Z]) / 2 + ABASE[Z], 0); else arun(TK[a->tok + e->w0], SW / 2 + aw(TK[a->tok + e->w0]) / 2, y + 14 + (h - 14 - ALH[Z]) / 2 + ABASE[Z], 0); } }
-        if (s == GDET) HINTS({"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}, {"B", "Kembali"}); else HINTS({"A", "Pelajari"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break; }
+        if (s == GDET) { if (ex_ada()) HINTS({"X", "Dengar"}, {"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}); else HINTS({"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}, {"B", "Kembali"}); } else HINTS({"A", "Pelajari"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break; }
     case SET: top_aya(5, -1, -1); HINTS({"<>", "Ubah"}, {"B", "Selesai"}); break;
-    case ABOUT: hero(); txtc(F24B, SW / 2, 84, "Tilawah", P->hink); txtc(F11, SW / 2, 104, "Versi 1.3 untuk Nintendo DS", P->hmute); txtc(F11, SW / 2, 120, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute);
+    case ABOUT: hero(); txtc(F24B, SW / 2, 84, "Tilawah", P->hink); txtc(F11, SW / 2, 104, "Versi 1.4 untuk Nintendo DS", P->hmute); txtc(F11, SW / 2, 120, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute);
     }
 }
 
 /* ================= layar bawah ================= */
 static const struct { int ic; const char *t; int scr; } HM[6] = {{IC_SURAH, "Surah", SURAH}, {IC_JUZ, "Juz", JUZ}, {IC_SEARCH, "Cari", SEARCH}, {IC_MARK, "Penanda", MARKS}, {IC_TAJ, "Tajwid", GUIDE}, {IC_GEAR, "Pengaturan", SET}};
 static void draw_home(void) {
-    int on = !L[HOME].sel; rrect(10, 10, SW - 20, 42, 12, on ? P->acc : P->sel); u32 c = on ? P->onacc : P->ink; char b[48]; const Aya *a = &AY[sv.started ? sv.last : 0]; txtc(F16B, SW / 2, 29, sv.started ? "Lanjut baca" : "Mulai baca", c); ref(b, sizeof b, a - AY); txtc(F11, SW / 2, 44, b, ALPHA(c, 200));
+    int on = !L[HOME].sel; rrect(10, 10, 176, 42, 12, on ? P->acc : P->sel); rrect(193, 10, 53, 42, 12, P->card); keycap(213, 15, "B"); txtc(F11, 219, 44, "Keluar", P->ink); u32 c = on ? P->onacc : P->ink; char b[48]; const Aya *a = &AY[sv.started ? sv.last : 0]; txtc(F16B, 98, 29, sv.started ? "Lanjut baca" : "Mulai baca", c); ref(b, sizeof b, a - AY); txtc(F11, 98, 44, b, ALPHA(c, 200));
     for (int k = 0; k < 6; k++) { int x = 10 + (k & 1) * 121, y = 60 + (k >> 1) * 43, se = L[HOME].sel == k + 1; rrect(x, y, 115, 37, 10, se ? P->sel : P->card); if (se) { px_rect(x + 10, y + 35, 95, 2, P->acc); } icon(HM[k].ic, x + 9, y + 8, se ? P->acc : P->mute); txt(F13, x + 38, y + 23, HM[k].t, P->ink); }
 }
 static void aya_row(int i, int y, int rh, int lat) {
@@ -420,7 +422,11 @@ static int prose(const char *s, int y, int draw) {     /* baris '#' = subjudul *
     static char l[1000]; while (*s) { int n = strcspn(s, "\n"), m = minv(n, 999); memcpy(l, s, m); l[m] = 0; s += n; if (*s) s++; if (*l == '#') { y += 6; if (draw) txt(F13B, 10, y + 13, l + 1, P->acc); y += 18; } else y += para(TF[sv.tr], 10, y + 13, SW - 24, TL[sv.tr], l, P->ink, draw, 0, 0) * TL[sv.tr]; } return y;
 }
 static const char ABT[] = "Teks Arab, terjemahan, transliterasi, dan catatan kaki: Al-Qur" CH_APOS "an dan Terjemahannya, Kementerian Agama RI, Edisi Penyempurnaan 2019 (quran.kemenag.go.id).\n#Dataset\nDihimpun dan diverifikasi silang oleh proyek haidarhafiz21/alquran-terjemahan.\n#Huruf\nLPMQ Isep Misbah, " CH_COPY " Lajnah Pentashihan Mushaf Al-Qur" CH_APOS "an. Huruf Latin: Inter (SIL OFL).\n#Murotal\nSyekh Mahmud Khalil Al-Husary, rekaman per ayat dari everyayah.com. Dekoder MP3: Helix (RPSL, RealNetworks).\n#Tajwid\nDihitung otomatis dari harakat Mushaf Standar Indonesia, lalu dibandingkan dengan data cpfair/quran-tajweed (CC BY 4.0). Pakailah sebagai alat bantu; talaqqi dengan guru tetap yang utama.\n#Pustaka\nBlocksDS dan libnds.\n#Catatan\nAplikasi ini bukan produk resmi Kementerian Agama dan belum melalui tashih LPMQ. Beberapa spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat.";
-static void open_g(int i, int p) { gd_id = i; gd_ex = 0; L[GDET].sc = L[GDET].sel = 0; gd_h = prose(S_(GU[i].body), 6, 0) + 12; L[GUIDE].sel = i; if (p) push(GDET); dirty = ALL; }
+static int ex_on;                                      /* suara contoh tajwid sedang diputar */
+static void ex_stop(void) { if (ex_on) { aud_stop(); ex_on = 0; dirty |= BOT; } }
+static int ex_ada(void) { const Guide *g = &GU[gd_id]; return g->nex && ADA_CTH(g->ex + gd_ex); }
+static void ex_play(void) { if (ex_on) { ex_stop(); return; } if (!ex_ada()) return; pl_stop(); if (!aud_open(-1, N_CONTOH)) { say("Suara contoh tidak ditemukan"); return; } aud_play(GU[gd_id].ex + gd_ex + 1); aud_pause(0); ex_on = 1; dirty |= BOT; }
+static void open_g(int i, int p) { ex_stop(); gd_id = i; gd_ex = 0; for (int k = 0; k < GU[i].nex; k++) if (ADA_CTH(GU[i].ex + k)) { gd_ex = k; break; } L[GDET].sc = L[GDET].sel = 0; gd_h = prose(S_(GU[i].body), 6, 0) + 12; L[GUIDE].sel = i; if (p) push(GDET); dirty = ALL; }
 static const struct { int ic; const char *t; } MN[8] = {{IC_TAJ, "Tajwid ayat ini"}, {IC_PLAY, "Putar murotal dari sini"}, {IC_REP, "Ulang tiap ayat"}, {IC_MARK, "Simpan penanda"}, {IC_LR, "Lompat ke ayat"}, {IC_SEARCH, "Cari"}, {IC_GEAR, "Pengaturan"}, {IC_SURAH, "Beranda"}};
 static int jv, jd;                                     /* lompat: angka, sudah mengetik */
 static const char *JK[12] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "\x1f", "0", "Buka"};
@@ -461,11 +467,16 @@ static void draw_jump(void) {
     char b[64]; header("Lompat ke ayat", S_(SU[R.s].name)); snprintf(b, sizeof b, "%d", jv); if (jv) txtc(F24B, 58, 96, b, P->ink); else txtc(F24B, 58, 96, CH_DASH, P->mute); snprintf(b, sizeof b, "dari %d ayat", SU[R.s].n); txtc(F11, 58, 116, b, P->mute); txtc(F10, 58, 150, "atau pakai tombol arah", P->mute);
     for (int i = 0; i < 12; i++) { int x = 118 + i % 3 * 45, y = 26 + i / 3 * 41; rrect(x, y, 42, 38, 8, i == 11 ? P->acc : P->card); if (i == 9) { icon(IC_LEFT, x + 12, y + 12, P->ink); px_rect(x + 17, y + 18, 12, 2, P->ink); } else txtc(i == 11 ? F13B : F16B, x + 21, y + 24, JK[i], i == 11 ? P->onacc : P->ink); }
 }
+static void draw_quit(void) {
+    int l = plat_loader(); txtc(F16B, SW / 2, 44, "Keluar dari Tilawah?", P->ink); txtc(F11, SW / 2, 66, "Posisi baca dan penanda sudah tersimpan.", P->mute);
+    txtc(F11, SW / 2, 82, l ? "Anda akan kembali ke menu." : "Menu ini tidak mendukung kembali,", P->mute); if (!l) txtc(F11, SW / 2, 96, "jadi konsol akan dimatikan.", P->mute);
+    rrect(20, 122, 104, 40, 12, P->card); txtc(F13B, 78, 146, "Batal", P->ink); keycap(40, 136, "B"); rrect(132, 122, 104, 40, 12, P->acc); txtc(F13B, 190, 146, "Keluar", P->onacc); keycap(146, 136, "A");
+}
 static void draw_bot(void) {
     px_rect(0, 0, SW, SH, P->bg);
     switch (SCR) {
-    case HOME: draw_home(); break; case READER: draw_reader(); break; case SEARCH: draw_search(); break; case JUMP: draw_jump(); break;
-    case GDET: px_clip(0, BH0, SW, LVH); prose(S_(GU[gd_id].body), BH0 + 6 - L[GDET].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[GDET].sc, gd_h); header(S_(GU[gd_id].title), 0); break;
+    case HOME: draw_home(); break; case QUIT: draw_quit(); break; case READER: draw_reader(); break; case SEARCH: draw_search(); break; case JUMP: draw_jump(); break;
+    case GDET: px_clip(0, BH0, SW, LVH); prose(S_(GU[gd_id].body), BH0 + 6 - L[GDET].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[GDET].sc, gd_h); header(S_(GU[gd_id].title), ex_ada() ? "     Berhenti" : 0); if (ex_ada()) { px_rect(SW - 86, 1, 86, BH0 - 3, P->bg); int w = tw(F11B, ex_on ? "Berhenti" : "Dengar") + 24; rrect(SW - 6 - w, 2, w, 16, 8, ex_on ? P->acc : P->sel); if (!ex_on) for (int k = 0; k < 7; k++) px_rect(SW + 2 - w + k, 6 + k / 2, 1, 9 - k / 2 * 2, P->acc); else px_rect(SW + 2 - w, 7, 7, 7, P->onacc); txt(F11B, SW + 13 - w, 14, ex_on ? "Berhenti" : "Dengar", ex_on ? P->onacc : P->ink); } break;
     case ABOUT: px_clip(0, BH0, SW, LVH); prose(ABT, BH0 + 6 - L[ABOUT].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[ABOUT].sc, ab_h); header("Tentang & sumber", 0); break;
     default: draw_list();
     }
@@ -496,17 +507,19 @@ static int g_tg;
 static void prose_nav(int s) { int m = maxv(0, ltotal(s) - LVH); if (rep & K_DOWN) g_tg += 90; if (rep & K_UP) g_tg -= 90; g_tg = clampi(g_tg, 0, m); if (!t_free) ease(&L[s].sc, g_tg); else g_tg = L[s].sc; }
 static void upd(void) {
     int s = SCR; if (s != HOME && s != READER && s != SEARCH && s != JUMP && s != GDET && s != ABOUT) nav(s);
-    if (down & K_B && s != HOME && s != READER) { if (s == SET) { app_flush(); pop(); if (SCR == READER) reflow(); return; } pop(); return; }
+    if (ex_on && (s != GDET || !aud_busy())) ex_stop();
+    if (down & K_B && s != HOME && s != READER) { ex_stop(); if (s == SET) { app_flush(); pop(); if (SCR == READER) reflow(); return; } pop(); return; }
     int n, rh; lsize(s, &n, &rh); int e = L[s].sel;
     switch (s) {
-    case HOME: { int o = e; if (rep & K_DOWN) e = !e ? 1 : e < 5 ? e + 2 : 0; if (rep & K_UP) e = !e ? 5 : e < 3 ? 0 : e - 2; if (rep & K_RIGHT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; if (rep & K_LEFT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; L[HOME].sel = e; if (o != e) dirty |= BOT; if (down & K_A) { if (e) go(HM[e - 1].scr); else { in_hl = 0; open_reader(sv.started ? sv.last : 0, 1); } } break; }
+    case QUIT: if (down & K_A) { pl_stop(); app_flush(); plat_exit(); pop(); } break;
+    case HOME: { if (down & K_B) { app_flush(); go(QUIT); break; } int o = e; if (rep & K_DOWN) e = !e ? 1 : e < 5 ? e + 2 : 0; if (rep & K_UP) e = !e ? 5 : e < 3 ? 0 : e - 2; if (rep & K_RIGHT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; if (rep & K_LEFT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; L[HOME].sel = e; if (o != e) dirty |= BOT; if (down & K_A) { if (e) go(HM[e - 1].scr); else { in_hl = 0; open_reader(sv.started ? sv.last : 0, 1); } } break; }
     case SURAH: if (down & K_A) in_hl = 0, open_reader(SU[e].first, 1); if (down & K_X) go(SEARCH); break;
     case JUZ: if (down & K_A) in_hl = 0, open_reader(JZ[e], 1); break;
     case MARKS: if (down & K_A && n) in_hl = 0, open_reader(sv.bm[e], 1); if (down & K_Y && n) { toggle_bm(sv.bm[e]); if (e >= sv.nbm) L[MARKS].sel = maxv(0, sv.nbm - 1); dirty = ALL; } break;
     case RESULT: if (down & K_A) hit_open(); break;
     case SEARCH: { int o = kx + ky * 10; if (rep & K_LEFT) kx = (kx + 9) % 10; if (rep & K_RIGHT) kx = (kx + 1) % 10; if (rep & K_DOWN) ky = (ky + 1) % 4; if (rep & K_UP) ky = (ky + 3) % 4; if (o != kx + ky * 10) dirty |= BOT; if (rep & K_A) type(KB[ky][kx]); else if (rep & K_Y) type(0x1f); else if (rep & K_X) type(0x1e); else if (down & (K_START | K_R)) type(0x1d); break; }
     case GUIDE: if (down & K_A) open_g(e, 1), g_tg = 0; break;
-    case GDET: { const Guide *g = &GU[gd_id]; prose_nav(s); if (g->nex) { if (down & K_RIGHT) gd_ex = (gd_ex + 1) % g->nex, dirty |= TOP; if (down & K_LEFT) gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty |= TOP; if (down & K_A) in_hl = 0, open_reader(GE[g->ex + gd_ex].aya, 0); } if (down & K_R) open_g((gd_id + 1) % N_GUIDE, 0), g_tg = 0; if (down & K_L) open_g((gd_id + N_GUIDE - 1) % N_GUIDE, 0), g_tg = 0; break; }
+    case GDET: { const Guide *g = &GU[gd_id]; prose_nav(s); if (g->nex) { if (down & K_RIGHT) ex_stop(), gd_ex = (gd_ex + 1) % g->nex, dirty = ALL; if (down & K_LEFT) ex_stop(), gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty = ALL; if (down & (K_X | K_SELECT)) ex_play(); if (down & K_A) ex_stop(), in_hl = 0, open_reader(GE[g->ex + gd_ex].aya, 0); } if (down & K_R) open_g((gd_id + 1) % N_GUIDE, 0), g_tg = 0; if (down & K_L) open_g((gd_id + N_GUIDE - 1) % N_GUIDE, 0), g_tg = 0; break; }
     case ABOUT: prose_nav(s); break;
     case TAJ: if (down & K_A && n) open_g(guide_of(fi[e].rule), 1), g_tg = 0; if (down & K_X) pop(); break;
     case SET: if (down & (K_RIGHT | K_A)) set_val(e, 1); else if (down & K_LEFT) set_val(e, -1); if (down & K_START) { app_flush(); pop(); if (SCR == READER) reflow(); } break;
@@ -528,11 +541,13 @@ static void t_move(int d) { int m, *s = t_scroll(&m); if (!s) return; int o = *s
 static void t_tap(int x, int y) {
     int s = SCR; if (s != HOME && y < BH0 && x < 60) { if (s == READER && pl.on) pl_stop(); inj = K_B; return; }
     switch (s) {
-    case HOME: if (y < 56) L[HOME].sel = 0; else if (y < 189) L[HOME].sel = 1 + clampi((y - 58) / 43, 0, 2) * 2 + (x >= SW / 2); inj = K_A; break;
+    case QUIT: if (y >= 118 && y < 168) inj = x < SW / 2 ? K_B : K_A; break;
+    case HOME: if (y < 56) { if (x >= 190) { inj = K_B; break; } L[HOME].sel = 0; } else if (y < 189) L[HOME].sel = 1 + clampi((y - 58) / 43, 0, 2) * 2 + (x >= SW / 2); inj = K_A; break;
     case SEARCH: { int r = (y - 53) / 34, c = (x - 3) / 25; if (y < 53 || c < 0 || c > 9 || r > 3) return; ky = r; kx = c; inj = K_A; break; }
     case JUMP: { int c = (x - 117) / 45, r = (y - 25) / 41; if (x >= 117 && c < 3 && y >= 25 && r < 4) jump_key(r * 3 + c); break; }
     case READER: if (y < BH0) { if (x >= 206) { t_free = 0; R.tg = x >= 232 ? maxv(0, R.h - BVH) : 0; R.sc = R.tg; inj = x >= 232 ? K_DOWN : K_UP; } } else if (y >= SH - TBH) { static const u32 k[5] = {K_A, K_X, K_Y, K_SELECT, K_START}; inj = k[clampi(x / 51, 0, 4)]; } break;
-    case GDET: case ABOUT: break;
+    case GDET: if (y < BH0 && x > SW - 80) inj = K_X; break;
+    case ABOUT: break;
     default: { int n, rh; lsize(s, &n, &rh); if (y < BH0) return; for (int i = 0; i < n; i++) { int q = rowy(s, i); if (y >= q && y < q + rh) { L[s].sel = i; t_free = 1; inj = s == SET && i != 8 && i != 0 + 3 && (i < 3 || i == 7) && x > SW - 100 && x < SW - 60 ? K_LEFT : K_A; dirty = ALL; } } }
     } dirty |= BOT;
 }

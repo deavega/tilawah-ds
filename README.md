@@ -17,7 +17,7 @@ Versi lain: [PSP dan PS Vita](https://github.com/deavega/tilawah) · [Nintendo 3
 - Teks Mushaf Standar Indonesia dengan huruf LPMQ Isep Misbah, mengalir seperti mushaf
 - Terjemahan Kemenag Edisi Penyempurnaan 2019, catatan kaki, dan transliterasi
 - Tajwid berwarna; tiap ayat bisa dibuka hukum bacaannya beserta alasannya
-- 35 materi tajwid dan tanda waqaf dengan contoh ayat
+- 35 materi tajwid dan tanda waqaf dengan contoh ayat; 151 contoh bisa didengar (X), langsung di kata yang dimaksud, tanpa perlu paket murotal
 - Cari `yasin`, `2:255`, `baqarah 255`, `juz 30`, atau kata terjemahan
 - Posisi baca tersimpan otomatis, penanda, 4 tema, 3 ukuran huruf
 - Murotal Syekh Mahmud Khalil Al-Husary per ayat, dengan pengulangan untuk hafalan
@@ -36,14 +36,16 @@ Ambil dari halaman [Releases](https://github.com/deavega/tilawah-ds/releases/lat
 
 Perlu flashcart yang mendukung homebrew (DLDI).
 
-1. Ekstrak `Tilawah-DS.zip`, salin folder `Tilawah` ke akar kartu SD flashcart.
+1. Ekstrak `Tilawah-DS.zip`, salin `Tilawah.nds` **dan** folder `Tilawah` ke akar kartu SD flashcart.
 2. Untuk suara: ekstrak salah satu zip murotal, salin folder `murotal` ke dalam folder `Tilawah` tadi.
-3. Buka `Tilawah.nds` dari menu flashcart.
+3. Buka ikon Tilawah dari menu flashcart. Folder `Tilawah` hanya untuk data, tidak perlu dibuka.
+
+Kalau ikonnya tidak muncul di menu, pindahkan `Tilawah.nds` ke folder tempat game lain Anda berada, misalnya `Games/` di YSMenu. Folder `Tilawah` tetap di akar kartu.
 
 ```text
 Kartu SD flashcart
-└── Tilawah/
-    ├── Tilawah.nds
+├── Tilawah.nds                   (aplikasi)
+└── Tilawah/                      (data)
     ├── BACA_DULU.txt
     ├── LISENSI-Helix.txt
     ├── save.dat                  (dibuat otomatis: posisi baca, penanda)
@@ -53,7 +55,9 @@ Kartu SD flashcart
         └── 114.mur
 ```
 
-Jangan ganti nama folder `Tilawah` atau berkas `Tilawah.nds`, dan pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Saat memperbarui, cukup timpa `Tilawah.nds`.
+Jangan ganti nama folder `Tilawah` atau berkas `Tilawah.nds`, dan pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Saat memperbarui, cukup timpa `Tilawah.nds`. Kalau dari versi 1.3 ke bawah, hapus `Tilawah.nds` lama yang ada di dalam folder; `save.dat` dan `murotal` tetap di tempatnya.
+
+**Keluar:** tekan B di menu utama Tilawah atau sentuh **Keluar**. Anda kembali ke menu flashcart, termasuk YSMenu (`TTMenu.dat` harus tetap ada di akar kartu). Kalau menunya tidak dikenali, konsol dimatikan; di DSi biasanya ini kembali ke menu DSi.
 
 ## Tombol saat membaca
 
@@ -68,6 +72,7 @@ Jangan ganti nama folder `Tilawah` atau berkas `Tilawah.nds`, dan pastikan tidak
 | Y | simpan / hapus penanda |
 | SELECT | putar / jeda murotal |
 | START | pengaturan |
+| B di menu utama | keluar |
 
 Semua tombol di layar bawah bisa disentuh; geser untuk menggulir.
 
@@ -97,6 +102,7 @@ make
 | Huruf Arab | LPMQ Isep Misbah, © Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI |
 | Huruf Latin | [Inter](https://github.com/rsms/inter) oleh Rasmus Andersson (SIL OFL 1.1) |
 | Data pembanding tajwid | [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0) |
+| Waktu tiap kata untuk suara contoh tajwid | [cpfair/quran-align](https://github.com/cpfair/quran-align) (CC BY 4.0); potongan suara dari murotal Al-Husary, everyayah.com |
 | Dekoder MP3 | Helix MP3 Decoder, RealNetworks ([RPSL](src/helix/RPSL.txt)), lewat [ultraembedded/libhelix-mp3](https://github.com/ultraembedded/libhelix-mp3) |
 | SDK | [BlocksDS](https://github.com/blocksds/sdk) dan libnds |
 

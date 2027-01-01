@@ -1,12 +1,16 @@
-TILAWAH 1.3 - Al-Qur'an dan terjemahan Kemenag untuk Nintendo DS
+TILAWAH 1.4 - Al-Qur'an dan terjemahan Kemenag untuk Nintendo DS
 
 COCOK UNTUK
   DS, DS Lite, DSi, DSi XL lewat flashcart yang mendukung homebrew (DLDI).
 
 PASANG
-  Salin folder "Tilawah" ke akar kartu SD flashcart:
-    /Tilawah/Tilawah.nds
-  Jangan ubah nama folder dan berkasnya. Buka Tilawah.nds dari menu flashcart.
+  Salin Tilawah.nds DAN folder "Tilawah" ke akar kartu SD flashcart:
+    /Tilawah.nds      aplikasi, buka ini dari menu flashcart
+    /Tilawah/         data (posisi baca, murotal), tidak perlu dibuka
+  Jangan ubah nama folder dan berkasnya.
+  Ikon tidak muncul di menu? Pindahkan Tilawah.nds ke folder tempat game
+  Anda berada (misalnya /Games/). Folder Tilawah tetap di akar kartu.
+  Dari versi 1.3 ke bawah: hapus Tilawah.nds lama yang ada di dalam folder.
   save.dat dibuat otomatis (posisi baca dan penanda); jangan dihapus saat memperbarui.
 
 MUROTAL (opsional, Syekh Mahmud Khalil Al-Husary)
@@ -22,7 +26,12 @@ SAAT MEMBACA
   X                tajwid      Y   simpan / hapus penanda
   SELECT           putar / jeda murotal
   START            pengaturan
+  B di menu utama  keluar ke menu flashcart (YSMenu, TWiLight Menu++, hbmenu)
   Layar bawah      semua tombol bisa disentuh; geser untuk menggulir
+
+BELAJAR TAJWID
+  X atau sentuh "Dengar"  suara contoh (Al-Husary), tanpa perlu paket murotal
+  Kiri / Kanan            contoh lain
 
 CARI
   "yasin", "2:255", "baqarah 255", "juz 30", "sabar", "orang tua"
@@ -34,5 +43,6 @@ SUMBER
   Huruf Arab: LPMQ Isep Misbah (c) LPMQ. Huruf Latin: Inter (OFL)
   Murotal: everyayah.com. Dekoder MP3: Helix (RPSL, lihat LISENSI-Helix.txt)
   Tajwid dibandingkan dengan cpfair/quran-tajweed (CC BY 4.0)
+  Waktu tiap kata untuk suara contoh: cpfair/quran-align (CC BY 4.0)
   Dibuat dengan BlocksDS dan libnds.
   Bukan produk resmi Kemenag dan belum ditashih LPMQ.
